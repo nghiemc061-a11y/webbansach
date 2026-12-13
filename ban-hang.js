@@ -1,7 +1,4 @@
-
-(function () {
- 
-  var GIA = {
+var GIA = {
     "nha gia kim.html": 79000,
     "kinh van hoa.html": 45000,
     "than bi phuc to.html": 120000,
@@ -19,7 +16,7 @@
 
   var css =
     ".bh-gia{color:#a90067;font:bold 16px Arial,sans-serif;margin:8px 0 8px}" +
-    ".bh-them{width:100%;margin-top:auto;background:#085749;color:#fff;border:0;border-radius:3px;padding:9px 0;font:bold 12px Arial,sans-serif;cursor:pointer}" +
+    ".bh-them{display:block;box-sizing:border-box;width:100%;margin-top:auto;text-align:center;background:#085749;color:#fff;border-radius:3px;padding:9px 0;font:bold 12px Arial,sans-serif;cursor:pointer;user-select:none}" +
     ".bh-them:hover{background:#00453e}" +
     ".bh-btn{background:none;border:1px solid #fff;color:#fff;font:bold 13px Arial,sans-serif;padding:8px 14px;border-radius:4px;cursor:pointer;white-space:nowrap;flex-shrink:0}" +
     ".bh-btn b{background:#a90067;border-radius:10px;padding:1px 8px;margin-left:6px}" +
@@ -65,20 +62,18 @@
         var g = document.createElement("div");
         g.className = "bh-gia";
         g.textContent = tien(GIA[key]);
-        var b = document.createElement("button");
-        b.type = "button";
+        var b = document.createElement("span");
+        b.setAttribute("role", "button");
+        b.tabIndex = 0;
         b.className = "bh-them";
+        b.setAttribute("data-k", key);
         b.textContent = "Thêm vào giỏ";
-        b.addEventListener("click", function (e) {
-          e.preventDefault(); e.stopPropagation();
-          them(key, 1); mo();
-        });
         the.appendChild(g);
         the.appendChild(b);
       })(cacThe[i]);
     }
 
-   
+    // Nút giỏ hàng trên thanh đầu trang
     var thanh = document.querySelector(".amz-main-bar");
     var nutGio = document.createElement("button");
     nutGio.type = "button";
@@ -86,7 +81,7 @@
     nutGio.innerHTML = '🛒 Giỏ hàng<b id="bh-dem">0</b>';
     if (thanh) { thanh.appendChild(nutGio); } else { nutGio.style.cssText = "position:fixed;top:10px;right:10px;z-index:800;background:#162a42"; document.body.appendChild(nutGio); }
 
-
+    // Ngăn kéo giỏ hàng + đặt hàng
     var kho = document.createElement("div");
     kho.innerHTML =
       '<div class="bh-lop" id="bh-lop"></div>' +
@@ -112,6 +107,7 @@
       '</aside>';
     document.body.appendChild(kho);
 
+    // ===== Giỏ hàng =====
     var gio = [];
     try { gio = JSON.parse(localStorage.getItem(KHOA)) || []; } catch (e) { gio = []; }
     gio = gio.filter(function (m) { return SP[m.id]; });
@@ -170,6 +166,18 @@
       $("bh-nd").innerHTML = "Mã đơn <b>" + ma + "</b><br>Người nhận: " + ten + "<br>Tổng thanh toán: <b>" + t + "</b><br>" + $("bh-tt").value;
       gio = []; ve(); $("bh-vf").reset(); xem("o");
     });
+
+    // Bắt click ở cấp tài liệu (pha capture) để chắc chắn chạy trước việc chuyển trang của thẻ <a>
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(".bh-them") : null;
+      if (!t) { return; }
+      e.preventDefault(); e.stopPropagation();
+      them(t.getAttribute("data-k"), 1); mo();
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      var t = e.target && e.target.classList && e.target.classList.contains("bh-them") ? e.target : null;
+      if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); them(t.getAttribute("data-k"), 1); mo(); }
+    }, true);
 
     ve();
   }
