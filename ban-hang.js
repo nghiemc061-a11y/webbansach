@@ -1,3 +1,4 @@
+(function () {
 var GIA = {
     "nha gia kim.html": 79000,
     "kinh van hoa.html": 45000,
