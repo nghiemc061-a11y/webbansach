@@ -1,5 +1,9 @@
+/* ban-hang.js - thêm chức năng bán hàng cho index.html, không cần sửa code có sẵn.
+   Cách dùng: đặt file này cùng thư mục với index.html, rồi thêm 1 dòng
+   <script src="ban-hang.js"></script> ngay trước </body>.  */
 (function () {
-var GIA = {
+  // ===== GIÁ BÁN (sửa tại đây). Khóa = tên file trang sách, viết thường, không dấu =====
+  var GIA = {
     "nha gia kim.html": 79000,
     "kinh van hoa.html": 45000,
     "than bi phuc to.html": 120000,
